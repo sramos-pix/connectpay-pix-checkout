@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Checkout PIX</title>
+  <style>
+    :root{--orange:#ff6a00;--orange2:#ff8a1f;--bg:#fff7f0;--text:#1a1a1a;--muted:#6b6b6b;--card:#ffffff;--border:rgba(0,0,0,.08);--shadow:0 10px 30px rgba(0,0,0,.08);--radius:18px;}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,"Noto Sans","Helvetica Neue";color:var(--text);background:radial-gradient(1200px 800px at 20% -20%,rgba(255,106,0,.18),transparent 60%),radial-gradient(1000px 700px at 90% 10%,rgba(255,138,31,.14),transparent 60%),var(--bg);min-height:100vh;}
+    .wrap{max-width:980px;margin:0 auto;padding:32px 18px 60px;}
+    .hero{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px;}
+    .brand{display:flex;gap:12px;align-items:center;}
+    .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--orange),var(--orange2));box-shadow:var(--shadow);}
+    h1{margin:0;font-size:24px;letter-spacing:.2px}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start;}
+    @media(max-width:860px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;}
+    .card h2{margin:0 0 10px;font-size:16px}
+    .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    .field input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,.12);outline:none;font-size:14px}
+    .field input:focus{border-color:rgba(255,106,0,.55);box-shadow:0 0 0 4px rgba(255,106,0,.15)}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .row .field{flex:1;min-width:220px}
+    .btn{width:100%;margin-top:10px;border:none;border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px;color:white;background:linear-gradient(135deg,var(--orange),var(--orange2));box-shadow:0 12px 24px rgba(255,106,0,.22);cursor:pointer;transition:transform .05s ease}
+    .btn:active{transform:translateY(1px)}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid rgba(255,106,0,.25);background:rgba(255,106,0,.08);color:#8a3700;font-size:12px;font-weight:600}
+    .err{margin:10px 0 0;color:#b00020;font-size:13px;white-space:pre-wrap;word-break:break-word}
+    .qrbox{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+    .qrbox>div{flex:1;min-width:260px}
+    img{width:300px;height:300px;max-width:100%;border-radius:16px;border:1px solid var(--border);background:#fff;object-fit:contain}
+    pre{margin:0;border-radius:16px;padding:12px;background:#fff7f0;border:1px dashed rgba(255,106,0,.35);max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:12px}
+    .muted{color:var(--muted);font-size:12px;margin:8px 0 0}
+    .ok{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(0,180,90,.10);border:1px solid rgba(0,180,90,.18);color:#035b2c;font-weight:700;display:none}
+    .ghost{border:1px solid rgba(0,0,0,.12);background:#fff;color:#1a1a1a;box-shadow:none;font-weight:700;padding:10px 12px;border-radius:14px;cursor:pointer;margin-top:10px;width:100%}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="brand"><div class="logo"></div><div><h1>Checkout PIX</h1><p class="sub">Rápido, simples e com confirmação automática.</p></div></div>
+      <div class="pill">🟧 PIX • ConnectPay</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Pagamento</h2>
+        <div class="row">
+          <div class="field"><label>Valor (R$)</label><input id="amount" type="number" step="0.01" value="100.00" /></div>
+          <div class="field"><label>Descrição</label><input id="desc" type="text" value="Pedido #123" /></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <div class="field"><label>CPF do pagador</label><input id="cpf" type="text" placeholder="000.000.000-00" maxlength="14" /></div>
+          <div class="field"><label>Telefone do pagador</label><input id="phone" type="text" placeholder="(11) 99999-9999" maxlength="15" /></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <div class="field"><label>Email do pagador</label><input id="email" type="email" placeholder="cliente@gmail.com" /></div>
+        </div>
+        <button class="ghost" id="genBtn" type="button" style="margin-top:6px;font-size:13px;padding:8px 12px">Gerar dados automaticamente (CPF, Telefone, Email)</button>
+        <hr style="border:none;border-top:1px solid rgba(0,0,0,.08);margin:14px 0;">
+        <div class="field"><label>Chave API ConnectPay (vazio = padrão do servidor)</label><input id="apiKey" type="password" placeholder="Chave API secreta" /></div>
+        <button class="btn" id="btn">Gerar PIX</button>
+        <div class="err" id="err"></div>
+        <div id="result" style="display:none;">
+          <div class="muted" style="margin-top:12px;"><b>Status:</b> <span id="status">PENDING</span> • <b>Pedido:</b> <span id="orderId"></span></div>
+          <div class="qrbox">
+            <div>
+              <div class="muted" style="margin:10px 0 8px;"><b>QR Code</b></div>
+              <img id="qrimg" alt="QR Code PIX" />
+              <div class="muted" id="qrhint"></div>
+            </div>
+            <div>
+              <div class="muted" style="margin:10px 0 8px;"><b>Copia e cola</b></div>
+              <pre id="qrcode"></pre>
+              <button class="ghost" id="copy">Copiar código</button>
+              <div class="muted">Se o QR não carregar, use o "copia e cola".</div>
+            </div>
+          </div>
+          <div class="ok" id="paidMsg">✅ Pagamento confirmado!</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Dicas</h2>
+        <div class="muted">
+          <ul style="margin:10px 0 0;padding-left:18px;line-height:1.6;">
+            <li>Abra o app do banco e escolha <b>Pagar com PIX</b>.</li>
+            <li>Leia o <b>QR Code</b> ou use o <b>copia e cola</b>.</li>
+            <li>Assim que pagar, a confirmação aparece automaticamente.</li>
+          </ul>
+          <hr style="border:none;border-top:1px solid rgba(0,0,0,.08);margin:14px 0;">
+          <div><b>Obs.:</b> CPF, telefone e email são enviados a cada pagamento para identificar o pagador.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+let pollTimer = null;
+
+function gerarCPF() {
+  const rnd = () => Math.floor(Math.random() * 9);
+  const d = Array.from({ length: 9 }, rnd);
+  let soma = 0;
+  for (let i = 0; i < 9; i++) soma += d[i] * (10 - i);
+  let r = 11 - (soma % 11); d.push(r >= 10 ? 0 : r);
+  soma = 0;
+  for (let i = 0; i < 10; i++) soma += d[i] * (11 - i);
+  r = 11 - (soma % 11); d.push(r >= 10 ? 0 : r);
+  return d.join("").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+}
+
+function gerarEmail() {
+  const nomes = ["ana","bruno","carlos","daniel","edu","fer","gabi","henrique","igor","julia","kaio","lucas","maria","nata","pedro","rafa","sara","thiago","vini","yuri"];
+  const sob = ["silva","souza","santos","oliveira","lima","costa","pereira","alves","rocha","dias"];
+  const dom = Math.random() > 0.5 ? "gmail.com" : "hotmail.com";
+  return nomes[Math.floor(Math.random()*nomes.length)] + "." + sob[Math.floor(Math.random()*sob.length)] + Math.floor(Math.random()*9999) + "@" + dom;
+}
+
+function gerarTelefone() {
+  const ddds = ["11","21","31","41","51","61","71","81","27","19","13","15","47","48","62","85","84","83","82","79","69","68","63"];
+  const ddd = ddds[Math.floor(Math.random()*ddds.length)];
+  const num = "9" + Array.from({length:8}, () => Math.floor(Math.random()*10)).join("");
+  return "("+ddd+") "+num.slice(0,5)+"-"+num.slice(5);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const cpfInput = document.getElementById("cpf");
+  const phoneInput = document.getElementById("phone");
+  cpfInput.addEventListener("input", () => {
+    let v = cpfInput.value.replace(/\D/g,"").slice(0,11);
+    if (v.length>9) v=v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/,"$1.$2.$3-$4");
+    else if (v.length>6) v=v.replace(/(\d{3})(\d{3})(\d{1,3})/,"$1.$2.$3");
+    else if (v.length>3) v=v.replace(/(\d{3})(\d{1,3})/,"$1.$2");
+    cpfInput.value = v;
+  });
+  phoneInput.addEventListener("input", () => {
+    let v = phoneInput.value.replace(/\D/g,"").slice(0,11);
+    if (v.length>6) v=v.replace(/(\d{2})(\d{5})(\d{1,4})/,"($1) $2-$3");
+    else if (v.length>2) v=v.replace(/(\d{2})(\d{1,5})/,"($1) $2");
+    phoneInput.value = v;
+  });
+});
+
+function setStatus(s) {
+  document.getElementById("status").textContent = s;
+  if (["PAID","CONFIRMED"].includes(String(s).toUpperCase())) {
+    document.getElementById("paidMsg").style.display = "block";
+    if (pollTimer) clearInterval(pollTimer);
+  }
+}
+
+function setQrImageFromText(t) {
+  const img = document.getElementById("qrimg");
+  const hint = document.getElementById("qrhint");
+  const u1 = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=" + encodeURIComponent(t);
+  const u2 = "https://chart.googleapis.com/chart?cht=qr&chs=300x300&chld=M|2&chl=" + encodeURIComponent(t);
+  let tried2 = false;
+  img.onerror = () => { if (!tried2) { tried2=true; hint.textContent="Tentando QR alternativo..."; img.src=u2; return; } hint.textContent="Não foi possível carregar o QR."; };
+  img.onload = () => { hint.textContent="Aponte o app do banco para o QR."; };
+  hint.textContent="Carregando QR..."; img.src=u1;
+}
+
+document.getElementById("btn").onclick = async () => {
+  document.getElementById("err").textContent = "";
+  document.getElementById("paidMsg").style.display = "none";
+  const amount = Number(document.getElementById("amount").value);
+  const description = document.getElementById("desc").value;
+  const cpfRaw = document.getElementById("cpf").value.replace(/\D/g,"");
+  const phoneRaw = document.getElementById("phone").value.replace(/\D/g,"");
+  const emailVal = document.getElementById("email").value.trim();
+  const apiKeyVal = document.getElementById("apiKey").value.trim();
+  if (!cpfRaw || cpfRaw.length !== 11) { document.getElementById("err").textContent = "Informe um CPF válido com 11 dígitos."; return; }
+  if (!phoneRaw || phoneRaw.length < 10) { document.getElementById("err").textContent = "Informe um telefone válido com DDD."; return; }
+  if (!emailVal || !emailVal.includes("@")) { document.getElementById("err").textContent = "Informe um email válido."; return; }
+  const payload = { amount, description, customer: { document: cpfRaw, phone: phoneRaw, email: emailVal } };
+  if (apiKeyVal) payload.api_secret = apiKeyVal;
+  const r = await fetch("/create-charge", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+  const data = await r.json();
+  if (!r.ok) { document.getElementById("err").textContent = (data.error||"Erro desconhecido")+(data.details?" — "+JSON.stringify(data.details):""); return; }
+  document.getElementById("result").style.display = "block";
+  document.getElementById("orderId").textContent = data.orderId;
+  document.getElementById("qrcode").textContent = data.qrCodeText;
+  setQrImageFromText(String(data.qrCodeText));
+  setStatus(data.status || "PENDING");
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    const s = await fetch("/charge-status/" + encodeURIComponent(data.orderId));
+    const st = await s.json();
+    if (st.status) setStatus(st.status);
+  }, 3000);
+};
+
+document.getElementById("genBtn").onclick = () => {
+  document.getElementById("cpf").value = gerarCPF();
+  document.getElementById("phone").value = gerarTelefone();
+  document.getElementById("email").value = gerarEmail();
+};
+
+document.getElementById("copy").onclick = async () => {
+  await navigator.clipboard.writeText(document.getElementById("qrcode").textContent);
+  alert("Código copiado!");
+};
+</script>
+</body>
+</html>
