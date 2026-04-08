@@ -1,7 +1,6 @@
 {
   "rewrites": [
-    { "source": "/create-charge",         "destination": "/api/create-charge" },
+    { "source": "/create-charge",          "destination": "/api/create-charge" },
     { "source": "/charge-status/:orderId", "destination": "/api/charge-status/:orderId" }
-  ],
-  "public": "public"
+  ]
 }
